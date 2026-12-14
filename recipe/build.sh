@@ -1,19 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROTO_ROOT="$SRC_DIR/proto"
+# As of cel-spec v0.27.0, the conformance test protos live in a separate
+# repository (cel-expr/cel-conformance), but they share the cel/ package root
+# with the protos from cel-spec, so both trees are compiled together.
+PROTO_ROOTS=("$SRC_DIR/proto" "$SRC_DIR/cel-conformance/proto")
 OUT_DIR="$SRC_DIR/out"
 
-# Collect all .proto files relative to the proto root.
+# Collect all .proto files relative to their respective proto roots.
 PROTO_FILES=()
-while IFS= read -r -d '' f; do
-  PROTO_FILES+=("${f#"$PROTO_ROOT/"}")
-done < <(find "$PROTO_ROOT" -name '*.proto' -print0)
+PROTO_PATH_ARGS=()
+for proto_root in "${PROTO_ROOTS[@]}"; do
+  PROTO_PATH_ARGS+=("--proto_path=$proto_root")
+  while IFS= read -r -d '' f; do
+    PROTO_FILES+=("${f#"$proto_root/"}")
+  done < <(find "$proto_root" -name '*.proto' -print0)
+done
 
 # Generate Python protobuf stubs.
 mkdir -p "$OUT_DIR"
 protoc \
-  --proto_path="$PROTO_ROOT" \
+  "${PROTO_PATH_ARGS[@]}" \
   --proto_path="$PREFIX/include" \
   --python_out="$OUT_DIR" \
   "${PROTO_FILES[@]}"

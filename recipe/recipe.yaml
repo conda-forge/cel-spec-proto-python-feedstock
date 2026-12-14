@@ -2,15 +2,21 @@
 
 context:
   name: cel-spec-proto-python
-  version: "0.26.0"
+  version: "0.27.0"
+  # The conformance test protos were moved out of cel-spec
+  # and into their own repository as of cel-spec v0.27.0.
+  conformance_version: "0.1.0"
 
 package:
   name: ${{ name }}
   version: ${{ version }}
 
 source:
-  url: https://github.com/google/cel-spec/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: f0917821bf5ce4d1c576399feb5d2f42a9cde27a070a6931ac860e4abdde8cf2
+  - url: https://github.com/google/cel-spec/archive/refs/tags/v${{ version }}.tar.gz
+    sha256: 1265b199430d3a5a593f2ccff1c5e10ee1c35c031b3435cccef1a23ad1c5711f
+  - url: https://github.com/cel-expr/cel-conformance/archive/refs/tags/v${{ conformance_version }}.tar.gz
+    sha256: 03ff9ddc1eaa03b2dea8cebaa6d9f85b00891fc392e8da26c9dbb10b80a4a494
+    target_directory: cel-conformance
 
 build:
   number: 0
@@ -59,11 +65,14 @@ tests:
 about:
   homepage: https://github.com/google/cel-spec
   license: Apache-2.0
-  license_file: LICENSE
+  license_file:
+    - LICENSE
+    - cel-conformance/LICENSE
   summary: Python protobuf stubs for the Common Expression Language (CEL) specification
   description: |
     Python protobuf bindings generated from the .proto files in the
-    google/cel-spec repository.
+    google/cel-spec repository, together with the conformance test protos
+    from the cel-expr/cel-conformance repository.
   repository: https://github.com/google/cel-spec
 
 extra:
